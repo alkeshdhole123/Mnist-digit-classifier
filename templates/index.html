@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MNIST Digit Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🧠 MNIST Digit Classifier</h1>
+        <p class="subtitle">Upload a handwritten digit image (0–9) and let the AI predict it!</p>
+
+        <div class="card">
+            <input type="file" id="imageInput" accept="image/*" onchange="previewImage(event)" class="file-input">
+            
+            <div id="imageContainer">
+                <img id="imagePreview" src="" alt="Preview">
+            </div>
+
+            <button onclick="uploadImage()" class="predict-btn">🔍 Predict Digit</button>
+            <p id="result" class="result"></p>
+        </div>
+
+        <footer id="footer">
+            Prepared by <strong>Mr. Alkesh R. Dhole</strong>
+        </footer>
+    </div>
+
+    <script>
+        function previewImage(event) {
+            let imagePreview = document.getElementById("imagePreview");
+            let file = event.target.files[0];
+            if (file) {
+                let reader = new FileReader();
+                reader.onload = e => imagePreview.src = e.target.result;
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function uploadImage() {
+            let imageFile = document.getElementById("imageInput").files[0];
+            if (!imageFile) {
+                alert("Please select an image first!");
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append("file", imageFile);
+
+            fetch("/predict", { method: "POST", body: formData })
+                .then(response => response.json())
+                .then(data => {
+                    let resultText = document.getElementById("result");
+                    resultText.innerHTML = "Predicted Digit: <strong>" + data.prediction + "</strong>";
+                    resultText.classList.add("show");
+                })
+                .catch(error => console.error("Error:", error));
+        }
+    </script>
+</body>
+</html>
